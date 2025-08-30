@@ -14,6 +14,9 @@ import PachisiGameScreen from './screens/PachisiGameScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import LeaderboardScreen from './screens/LeaderboardScreen';
 import TournamentsScreen from './screens/TournamentsScreen';
+import FriendsScreen from './screens/FriendsScreen';
+import ChatScreen from './screens/ChatScreen';
+import MultiplayerScreen from './screens/MultiplayerScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -34,6 +37,9 @@ const App = () => {
         <Stack.Screen name="Profile" component={ProfileScreen} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
         <Stack.Screen name="Tournaments" component={TournamentsScreen} />
+        <Stack.Screen name="Friends" component={FriendsScreen} />
+        <Stack.Screen name="Chat" component={ChatScreen} />
+        <Stack.Screen name="Multiplayer" component={MultiplayerScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

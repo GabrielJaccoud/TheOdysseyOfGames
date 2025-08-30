@@ -7,12 +7,14 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services.leaderboard_service import LeaderboardService
+from services.social_service import SocialService
 
 app = Blueprint('api', __name__)
 CORS(app)  # Habilitar CORS
 
 # Inicializar serviços
 leaderboard_service = LeaderboardService()
+social_service = SocialService()
 
 # Simulação de banco de dados de usuários
 users = []
@@ -338,4 +340,316 @@ def get_achievements():
     ]
     
     return jsonify(achievements), 200
+
+# ===== ROTAS DO SISTEMA SOCIAL =====
+
+# ===== AMIZADES =====
+
+# Enviar solicitação de amizade
+@app.route('/friends/request', methods=['POST'])
+def send_friend_request():
+    try:
+        data = request.get_json()
+        from_user = data.get('from_user')
+        to_user = data.get('to_user')
+        
+        if not from_user or not to_user:
+            return jsonify({"message": "from_user e to_user são obrigatórios"}), 400
+        
+        result = social_service.send_friend_request(from_user, to_user)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao enviar solicitação", "error": str(e)}), 400
+
+# Aceitar solicitação de amizade
+@app.route('/friends/accept', methods=['POST'])
+def accept_friend_request():
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        from_user = data.get('from_user')
+        
+        if not user_id or not from_user:
+            return jsonify({"message": "user_id e from_user são obrigatórios"}), 400
+        
+        result = social_service.accept_friend_request(user_id, from_user)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao aceitar solicitação", "error": str(e)}), 400
+
+# Rejeitar solicitação de amizade
+@app.route('/friends/reject', methods=['POST'])
+def reject_friend_request():
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        from_user = data.get('from_user')
+        
+        if not user_id or not from_user:
+            return jsonify({"message": "user_id e from_user são obrigatórios"}), 400
+        
+        result = social_service.reject_friend_request(user_id, from_user)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao rejeitar solicitação", "error": str(e)}), 400
+
+# Obter lista de amigos
+@app.route('/friends/<user_id>')
+def get_friends(user_id):
+    try:
+        friends = social_service.get_friends(user_id)
+        return jsonify(friends), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter amigos", "error": str(e)}), 500
+
+# Obter solicitações de amizade
+@app.route('/friends/<user_id>/requests')
+def get_friend_requests(user_id):
+    try:
+        requests = social_service.get_friend_requests(user_id)
+        return jsonify(requests), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter solicitações", "error": str(e)}), 500
+
+# Remover amigo
+@app.route('/friends/remove', methods=['POST'])
+def remove_friend():
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        friend_id = data.get('friend_id')
+        
+        if not user_id or not friend_id:
+            return jsonify({"message": "user_id e friend_id são obrigatórios"}), 400
+        
+        result = social_service.remove_friend(user_id, friend_id)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao remover amigo", "error": str(e)}), 400
+
+# ===== CHAT =====
+
+# Criar sala de chat
+@app.route('/chat/rooms', methods=['POST'])
+def create_chat_room():
+    try:
+        data = request.get_json()
+        creator_id = data.get('creator_id')
+        room_data = data.get('room_data', {})
+        
+        if not creator_id:
+            return jsonify({"message": "creator_id é obrigatório"}), 400
+        
+        room = social_service.create_chat_room(creator_id, room_data)
+        return jsonify(room), 201
+    except Exception as e:
+        return jsonify({"message": "Erro ao criar sala", "error": str(e)}), 400
+
+# Entrar em sala de chat
+@app.route('/chat/rooms/<room_id>/join', methods=['POST'])
+def join_chat_room(room_id):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        
+        if not user_id:
+            return jsonify({"message": "user_id é obrigatório"}), 400
+        
+        result = social_service.join_chat_room(user_id, room_id)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao entrar na sala", "error": str(e)}), 400
+
+# Sair da sala de chat
+@app.route('/chat/rooms/<room_id>/leave', methods=['POST'])
+def leave_chat_room(room_id):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        
+        if not user_id:
+            return jsonify({"message": "user_id é obrigatório"}), 400
+        
+        result = social_service.leave_chat_room(user_id, room_id)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao sair da sala", "error": str(e)}), 400
+
+# Enviar mensagem
+@app.route('/chat/rooms/<room_id>/messages', methods=['POST'])
+def send_message(room_id):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        message_data = data.get('message_data', {})
+        
+        if not user_id or not message_data.get('message'):
+            return jsonify({"message": "user_id e message são obrigatórios"}), 400
+        
+        message = social_service.send_message(user_id, room_id, message_data)
+        return jsonify(message), 201
+    except Exception as e:
+        return jsonify({"message": "Erro ao enviar mensagem", "error": str(e)}), 400
+
+# Obter salas de chat do usuário
+@app.route('/chat/rooms/user/<user_id>')
+def get_user_chat_rooms(user_id):
+    try:
+        rooms = social_service.get_chat_rooms(user_id)
+        return jsonify(rooms), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter salas", "error": str(e)}), 500
+
+# Obter mensagens de uma sala
+@app.route('/chat/rooms/<room_id>/messages')
+def get_chat_messages(room_id):
+    try:
+        user_id = request.args.get('user_id')
+        limit = int(request.args.get('limit', 50))
+        
+        if not user_id:
+            return jsonify({"message": "user_id é obrigatório"}), 400
+        
+        messages = social_service.get_chat_messages(user_id, room_id, limit)
+        return jsonify(messages), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter mensagens", "error": str(e)}), 400
+
+# ===== MENSAGENS PRIVADAS =====
+
+# Enviar mensagem privada
+@app.route('/messages/private', methods=['POST'])
+def send_private_message():
+    try:
+        data = request.get_json()
+        from_user = data.get('from_user')
+        to_user = data.get('to_user')
+        message_data = data.get('message_data', {})
+        
+        if not from_user or not to_user or not message_data.get('message'):
+            return jsonify({"message": "from_user, to_user e message são obrigatórios"}), 400
+        
+        message = social_service.send_private_message(from_user, to_user, message_data)
+        return jsonify(message), 201
+    except Exception as e:
+        return jsonify({"message": "Erro ao enviar mensagem", "error": str(e)}), 400
+
+# Obter mensagens privadas
+@app.route('/messages/private/<user_id>/<other_user>')
+def get_private_messages(user_id, other_user):
+    try:
+        limit = int(request.args.get('limit', 50))
+        messages = social_service.get_private_messages(user_id, other_user, limit)
+        return jsonify(messages), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter mensagens", "error": str(e)}), 500
+
+# Obter conversas do usuário
+@app.route('/messages/conversations/<user_id>')
+def get_conversations(user_id):
+    try:
+        conversations = social_service.get_conversations(user_id)
+        return jsonify(conversations), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter conversas", "error": str(e)}), 500
+
+# ===== SALAS DE JOGO MULTIPLAYER =====
+
+# Criar sala de jogo
+@app.route('/multiplayer/rooms', methods=['POST'])
+def create_game_room():
+    try:
+        data = request.get_json()
+        creator_id = data.get('creator_id')
+        room_data = data.get('room_data', {})
+        
+        if not creator_id or not room_data.get('name') or not room_data.get('game'):
+            return jsonify({"message": "creator_id, name e game são obrigatórios"}), 400
+        
+        room = social_service.create_game_room(creator_id, room_data)
+        return jsonify(room), 201
+    except Exception as e:
+        return jsonify({"message": "Erro ao criar sala", "error": str(e)}), 400
+
+# Entrar em sala de jogo
+@app.route('/multiplayer/rooms/<room_id>/join', methods=['POST'])
+def join_game_room(room_id):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        password = data.get('password')
+        as_spectator = data.get('as_spectator', False)
+        
+        if not user_id:
+            return jsonify({"message": "user_id é obrigatório"}), 400
+        
+        room = social_service.join_game_room(user_id, room_id, password, as_spectator)
+        return jsonify(room), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao entrar na sala", "error": str(e)}), 400
+
+# Sair da sala de jogo
+@app.route('/multiplayer/rooms/<room_id>/leave', methods=['POST'])
+def leave_game_room(room_id):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        
+        if not user_id:
+            return jsonify({"message": "user_id é obrigatório"}), 400
+        
+        result = social_service.leave_game_room(user_id, room_id)
+        return jsonify(result), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao sair da sala", "error": str(e)}), 400
+
+# Obter lista de salas de jogo
+@app.route('/multiplayer/rooms')
+def get_game_rooms():
+    try:
+        game = request.args.get('game')
+        status = request.args.get('status')
+        rooms = social_service.get_game_rooms(game, status)
+        return jsonify(rooms), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter salas", "error": str(e)}), 500
+
+# Obter detalhes de uma sala de jogo
+@app.route('/multiplayer/rooms/<room_id>')
+def get_game_room(room_id):
+    try:
+        room = social_service.get_game_room(room_id)
+        return jsonify(room), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter sala", "error": str(e)}), 404
+
+# ===== PRESENÇA =====
+
+# Atualizar presença do usuário
+@app.route('/presence/<user_id>', methods=['POST'])
+def update_user_presence(user_id):
+    try:
+        presence_data = request.get_json()
+        presence = social_service.update_user_presence(user_id, presence_data)
+        return jsonify(presence), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao atualizar presença", "error": str(e)}), 500
+
+# Obter presença do usuário
+@app.route('/presence/<user_id>')
+def get_user_presence(user_id):
+    try:
+        presence = social_service.get_user_presence(user_id)
+        return jsonify(presence), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter presença", "error": str(e)}), 500
+
+# Obter amigos online
+@app.route('/presence/<user_id>/friends')
+def get_online_friends(user_id):
+    try:
+        friends = social_service.get_online_friends(user_id)
+        return jsonify(friends), 200
+    except Exception as e:
+        return jsonify({"message": "Erro ao obter amigos online", "error": str(e)}), 500
 

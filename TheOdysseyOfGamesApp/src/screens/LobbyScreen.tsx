@@ -30,8 +30,25 @@ const LobbyScreen = () => {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>🎮 Modos de Jogo</Text>
             
-            <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText}>Modo Aventura</Text>
+            <TouchableOpacity 
+              style={styles.button}
+              onPress={() => navigation.navigate('Multiplayer')}
+            >
+              <Text style={styles.buttonText}>🌐 Multiplayer</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.button}
+              onPress={() => navigation.navigate('Friends')}
+            >
+              <Text style={styles.buttonText}>👥 Amigos</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.button}
+              onPress={() => navigation.navigate('Chat')}
+            >
+              <Text style={styles.buttonText}>💬 Chat</Text>
             </TouchableOpacity>
 
             <TouchableOpacity 
