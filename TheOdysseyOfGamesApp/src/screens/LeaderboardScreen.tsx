@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../services/GameService';
 import {
   View,
   Text,
@@ -71,80 +72,12 @@ const LeaderboardScreen: React.FC = () => {
 
   const loadGlobalLeaderboard = async () => {
     try {
-      // Simulação de dados - em produção seria uma chamada à API
-      const mockData: LeaderboardData = {
-        leaderboard: [
-          {
-            rank: 1,
-            id: '1',
-            name: 'Alexandre, o Grande',
-            level: 25,
-            experience: 15420,
-            rating: 1850,
-            gamesPlayed: 127,
-            gamesWon: 89,
-            winRate: 0.70,
-            avatar: '👑',
-            currentStreak: 8,
-          },
-          {
-            rank: 2,
-            id: '2',
-            name: 'Cleópatra VII',
-            level: 22,
-            experience: 12890,
-            rating: 1780,
-            gamesPlayed: 98,
-            gamesWon: 65,
-            winRate: 0.66,
-            avatar: '👸',
-            currentStreak: 3,
-          },
-          {
-            rank: 3,
-            id: '3',
-            name: 'Sun Tzu',
-            level: 28,
-            experience: 18750,
-            rating: 1720,
-            gamesPlayed: 156,
-            gamesWon: 98,
-            winRate: 0.63,
-            avatar: '🥋',
-            currentStreak: 12,
-          },
-          {
-            rank: 4,
-            id: '4',
-            name: 'Joana d\'Arc',
-            level: 20,
-            experience: 11200,
-            rating: 1680,
-            gamesPlayed: 87,
-            gamesWon: 52,
-            winRate: 0.60,
-            avatar: '⚔️',
-            currentStreak: 0,
-          },
-          {
-            rank: 5,
-            id: '5',
-            name: 'Leonardo da Vinci',
-            level: 30,
-            experience: 22100,
-            rating: 1650,
-            gamesPlayed: 203,
-            gamesWon: 115,
-            winRate: 0.57,
-            avatar: '🎨',
-            currentStreak: 5,
-          },
-        ],
-        totalPlayers: 1247,
-        lastUpdated: new Date().toISOString(),
-      };
-
-      setGlobalLeaderboard(mockData);
+      const response = await fetch(`${BACKEND_URL}/api/leaderboard/global`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: LeaderboardData = await response.json();
+      setGlobalLeaderboard(data);
     } catch (error) {
       console.error('Erro ao carregar ranking global:', error);
     }
@@ -152,42 +85,12 @@ const LeaderboardScreen: React.FC = () => {
 
   const loadGameLeaderboard = async (gameName: string) => {
     try {
-      // Simulação de dados - em produção seria uma chamada à API
-      const mockData = {
-        game: gameName,
-        leaderboard: [
-          {
-            rank: 1,
-            playerId: '3',
-            playerName: 'Sun Tzu',
-            rating: 1920,
-            gamesPlayed: 45,
-            winRate: 0.82,
-          },
-          {
-            rank: 2,
-            playerId: '1',
-            playerName: 'Alexandre, o Grande',
-            rating: 1875,
-            gamesPlayed: 38,
-            winRate: 0.79,
-          },
-          {
-            rank: 3,
-            playerId: '2',
-            playerName: 'Cleópatra VII',
-            rating: 1820,
-            gamesPlayed: 32,
-            winRate: 0.75,
-          },
-        ],
-        totalPlayers: 456,
-        totalGames: 2847,
-        averageGameTime: 15,
-        lastUpdated: new Date().toISOString(),
-      };
-
-      setGameLeaderboard(mockData);
+      const response = await fetch(`${BACKEND_URL}/api/leaderboard/game/${gameName}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setGameLeaderboard(data);
     } catch (error) {
       console.error('Erro ao carregar ranking do jogo:', error);
     }

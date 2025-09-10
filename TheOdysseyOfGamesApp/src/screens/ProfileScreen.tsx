@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../services/GameService';
 import {
   View,
   Text,
@@ -28,11 +29,15 @@ const ProfileScreen: React.FC = () => {
   const loadProfileData = async () => {
     try {
       setLoading(true);
-      const playerProfile = await gameService.loadPlayerProfile();
-      const playerAnalytics = await gameService.getPlayerAnalytics();
+      const response = await fetch(`${BACKEND_URL}/api/profile`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setProfile(data.profile);
+      setAnalytics(data.analytics);
       
-      setProfile(playerProfile);
-      setAnalytics(playerAnalytics);
+
       setNewPlayerName(playerProfile.name);
     } catch (error) {
       console.error('Erro ao carregar dados do perfil:', error);

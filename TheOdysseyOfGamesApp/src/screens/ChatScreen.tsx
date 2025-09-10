@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { BACKEND_URL } from '../services/GameService';
 import {
   View,
   Text,
@@ -52,50 +53,12 @@ const ChatScreen = ({ navigation, route }: any) => {
 
   const loadChatRooms = async () => {
     try {
-      // Simulação de dados - em produção faria chamada para API
-      const mockRooms: ChatRoom[] = [
-        {
-          id: 'global',
-          name: 'Chat Global',
-          type: 'public',
-          member_count: 1247,
-          last_message: {
-            id: '1',
-            user_id: '2',
-            username: 'Cleópatra VII',
-            message: 'Alguém quer jogar Senet?',
-            timestamp: new Date().toISOString(),
-            type: 'text'
-          }
-        },
-        {
-          id: 'senet_lovers',
-          name: 'Amantes do Senet',
-          type: 'public',
-          member_count: 89,
-          last_message: {
-            id: '2',
-            user_id: '3',
-            username: 'Sun Tzu',
-            message: 'Estratégia é tudo neste jogo!',
-            timestamp: new Date(Date.now() - 300000).toISOString(),
-            type: 'text'
-          }
-        },
-        {
-          id: 'go_masters',
-          name: 'Mestres do Go',
-          type: 'public',
-          member_count: 156,
-        },
-        {
-          id: 'game_room_123',
-          name: 'Sala de Jogo - Mancala',
-          type: 'game',
-          member_count: 4,
-        }
-      ];
-      setChatRooms(mockRooms);
+      const response = await fetch(`${BACKEND_URL}/api/social/chat_rooms`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: ChatRoom[] = await response.json();
+      setChatRooms(data);
     } catch (error) {
       console.error('Erro ao carregar salas:', error);
     }
@@ -103,50 +66,12 @@ const ChatScreen = ({ navigation, route }: any) => {
 
   const loadMessages = async (roomId: string) => {
     try {
-      // Simulação de dados - em produção faria chamada para API
-      const mockMessages: Message[] = [
-        {
-          id: '1',
-          user_id: 'system',
-          username: 'Sistema',
-          message: 'Bem-vindo ao chat!',
-          timestamp: new Date(Date.now() - 3600000).toISOString(),
-          type: 'system'
-        },
-        {
-          id: '2',
-          user_id: '2',
-          username: 'Cleópatra VII',
-          message: 'Olá pessoal! Alguém quer jogar uma partida de Senet?',
-          timestamp: new Date(Date.now() - 1800000).toISOString(),
-          type: 'text'
-        },
-        {
-          id: '3',
-          user_id: '3',
-          username: 'Sun Tzu',
-          message: 'Eu aceito o desafio! 🎯',
-          timestamp: new Date(Date.now() - 1200000).toISOString(),
-          type: 'text'
-        },
-        {
-          id: '4',
-          user_id: '1',
-          username: 'Alexandre, o Grande',
-          message: 'Posso me juntar também?',
-          timestamp: new Date(Date.now() - 600000).toISOString(),
-          type: 'text'
-        },
-        {
-          id: '5',
-          user_id: '4',
-          username: 'Joana d\'Arc',
-          message: 'Vamos criar uma sala de jogo!',
-          timestamp: new Date(Date.now() - 300000).toISOString(),
-          type: 'text'
-        }
-      ];
-      setMessages(mockMessages);
+      const response = await fetch(`${BACKEND_URL}/api/social/chat_rooms/${roomId}/messages`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: Message[] = await response.json();
+      setMessages(data);
       
       // Scroll para o final após carregar mensagens
       setTimeout(() => {

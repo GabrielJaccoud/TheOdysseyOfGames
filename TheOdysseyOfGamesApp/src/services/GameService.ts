@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const BACKEND_URL = 'https://60h5imcleyn5.manus.space'; // URL do seu backend
+
 export interface GameSave {
   id: string;
   gameName: string;

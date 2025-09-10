@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../services/GameService';
 import {
   View,
   Text,
@@ -70,71 +71,12 @@ const TournamentsScreen: React.FC = () => {
   const loadTournaments = async () => {
     try {
       setLoading(true);
-      // Simulação de dados - em produção seria uma chamada à API
-      const mockTournaments: Tournament[] = [
-        {
-          id: '1',
-          name: 'Copa dos Faraós',
-          game: 'Senet',
-          type: 'elimination',
-          maxPlayers: 16,
-          currentPlayers: 12,
-          entryFee: 0,
-          prizePool: 5000,
-          startDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-          endDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'registration',
-          participants: [],
-          createdBy: 'admin',
-        },
-        {
-          id: '2',
-          name: 'Torneio dos Mestres Go',
-          game: 'Go',
-          type: 'swiss',
-          maxPlayers: 32,
-          currentPlayers: 28,
-          entryFee: 100,
-          prizePool: 10000,
-          startDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
-          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'registration',
-          participants: [],
-          createdBy: 'admin',
-        },
-        {
-          id: '3',
-          name: 'Liga Africana Mancala',
-          game: 'Mancala',
-          type: 'round_robin',
-          maxPlayers: 8,
-          currentPlayers: 8,
-          entryFee: 50,
-          prizePool: 2000,
-          startDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-          endDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'active',
-          participants: [],
-          createdBy: 'player123',
-        },
-        {
-          id: '4',
-          name: 'Campeonato Mundial Chaturanga',
-          game: 'Chaturanga',
-          type: 'elimination',
-          maxPlayers: 64,
-          currentPlayers: 64,
-          entryFee: 200,
-          prizePool: 50000,
-          startDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-          endDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'completed',
-          participants: [],
-          createdBy: 'admin',
-        },
-      ];
-
-      setTournaments(mockTournaments);
+      const response = await fetch(`${BACKEND_URL}/api/tournaments/active`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: Tournament[] = await response.json();
+      setTournaments(data);
     } catch (error) {
       console.error('Erro ao carregar torneios:', error);
       Alert.alert('Erro', 'Não foi possível carregar os torneios.');

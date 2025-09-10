@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../services/GameService';
 import {
   View,
   Text,
@@ -41,28 +42,12 @@ const FriendsScreen = ({ navigation }: any) => {
 
   const loadFriends = async () => {
     try {
-      // Simulação de dados - em produção faria chamada para API
-      const mockFriends: Friend[] = [
-        {
-          user_id: '2',
-          status: 'online',
-          last_seen: new Date().toISOString(),
-          current_game: 'Senet'
-        },
-        {
-          user_id: '3',
-          status: 'away',
-          last_seen: new Date(Date.now() - 300000).toISOString(),
-          current_game: undefined
-        },
-        {
-          user_id: '4',
-          status: 'offline',
-          last_seen: new Date(Date.now() - 3600000).toISOString(),
-          current_game: undefined
-        }
-      ];
-      setFriends(mockFriends);
+      const response = await fetch(`${BACKEND_URL}/api/social/friends`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data: Friend[] = await response.json();
+      setFriends(data);
     } catch (error) {
       console.error('Erro ao carregar amigos:', error);
     } finally {
@@ -72,18 +57,12 @@ const FriendsScreen = ({ navigation }: any) => {
 
   const loadFriendRequests = async () => {
     try {
-      // Simulação de dados - em produção faria chamada para API
-      const mockRequests = {
-        received: [
-          {
-            from_user: '5',
-            timestamp: new Date().toISOString(),
-            status: 'pending'
-          }
-        ],
-        sent: []
-      };
-      setFriendRequests(mockRequests);
+      const response = await fetch(`${BACKEND_URL}/api/social/friend_requests`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setFriendRequests(data);
     } catch (error) {
       console.error('Erro ao carregar solicitações:', error);
     }
